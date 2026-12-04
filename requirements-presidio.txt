@@ -1,0 +1,2 @@
+presidio-analyzer>=2.2
+# then: python -m spacy download en_core_web_lg
