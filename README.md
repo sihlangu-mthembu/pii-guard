@@ -60,6 +60,32 @@ pip install -r requirements-presidio.txt && python -m spacy download en_core_web
 python compare_presidio.py
 ```
 
+## Optional Microsoft Presidio detector (`[presidio]`)
+
+You can use Microsoft Presidio directly inside `detect()`, `redact()`, and `run.py` — complete with a custom `SouthAfricanIdRecognizer` (13 digits, real YYMMDD birth date, Luhn check digit), ZA phone parsing, and the SA name list — while keeping the default `rules` detector zero-dependency:
+
+```bash
+pip install -e ".[presidio]"
+python -m spacy download en_core_web_lg
+```
+
+```python
+from pii_guard import detect, redact
+
+# Pure Presidio + SA ID & phone recognisers
+clean, findings = redact(text, detector="presidio")
+
+# Hybrid: deterministic rules + any extra unlisted names or oddly spaced phones Presidio finds
+clean, findings = redact(text, detector="hybrid")
+```
+
+```bash
+python run.py --detector presidio
+python run.py --detector hybrid
+```
+
+In `hybrid` mode, `pii-guard` keeps everything the rules detector catches (SA IDs, Luhn-checked cards, SA phones, emails, listed names) **plus** items regex rules miss such as unlisted person names (via spaCy NER) and non-standard South African phone spacing (`072 1234 567`).
+
 ## Redaction run
 
 `run.py` redacts the 50 synthetic support tickets (132 items) and then:

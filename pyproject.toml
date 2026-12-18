@@ -9,6 +9,7 @@ license = { text = "MIT" }
 dependencies = []
 
 [project.optional-dependencies]
+presidio = ["presidio-analyzer>=2.2"]
 dev = ["ruff>=0.5"]
 
 [tool.ruff]

@@ -14,7 +14,7 @@ import pathlib
 import random
 from collections import Counter
 
-from pii_guard import redact, residual_risks
+from pii_guard import DETECTORS, redact, residual_risks
 
 ROOT = pathlib.Path(__file__).resolve().parent
 
@@ -25,6 +25,7 @@ def main() -> None:
     parser.add_argument("--column", default="message")
     parser.add_argument("--sample", type=int, default=10)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--detector", choices=DETECTORS, default="rules", help="PII detector backend (default: rules)")
     args = parser.parse_args()
 
     src = pathlib.Path(args.input)
@@ -34,7 +35,7 @@ def main() -> None:
     counts: Counter[str] = Counter()
     flagged = []
     for row in rows:
-        clean, findings = redact(row[args.column])
+        clean, findings = redact(row[args.column], detector=args.detector)
         counts.update(kind for kind, *_ in findings)
         row[args.column] = clean
         risks = residual_risks(clean)

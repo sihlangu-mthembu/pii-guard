@@ -52,9 +52,12 @@ PATTERNS = [
 ]
 
 
-def detect(text: str, names: list[str]=DEFAULT_NAMES) -> list[tuple[str, int, int, str] | Any]:
-    """Return a list of (type, start, end, value) found in the text, without overlaps."""
-    found = []
+DETECTORS = ("rules", "presidio", "hybrid")
+
+
+def _detect_rules(text: str, names: list[str] = DEFAULT_NAMES) -> list[tuple[str, int, int, str]]:
+    """Pure-Python rule detector returning non-overlapping (type, start, end, value)."""
+    found: list[tuple[str, int, int, str]] = []
     taken = [False] * len(text)
 
     def claim(kind: str, start: int, end: int) -> None:
@@ -75,9 +78,53 @@ def detect(text: str, names: list[str]=DEFAULT_NAMES) -> list[tuple[str, int, in
     return sorted(found, key=lambda f: f[1])
 
 
-def redact(text: str, names: list[str]=DEFAULT_NAMES) -> tuple[str, list[tuple[str, int, int, str]]]:
+def detect(
+    text: str,
+    names: list[str] = DEFAULT_NAMES,
+    *,
+    detector: str = "rules",
+) -> list[tuple[str, int, int, str] | Any]:
+    """Return a list of (type, start, end, value) found in the text, without overlaps.
+
+    ``detector`` selects the backend:
+    - ``"rules"`` (default): built-in zero-dependency South African rules.
+    - ``"presidio"``: optional Microsoft Presidio + custom SA ID recogniser.
+    - ``"hybrid"``: built-in rules plus any non-overlapping extra Presidio findings.
+    """
+    if detector not in DETECTORS:
+        raise ValueError(f"Unknown detector {detector!r}: expected one of {', '.join(DETECTORS)}")
+    if detector == "rules":
+        return _detect_rules(text, names)
+
+    from presidio_detector import detect_presidio
+
+    if detector == "presidio":
+        return detect_presidio(text, names)
+
+    # hybrid: keep deterministic rule findings first, then add non-overlapping Presidio hits
+    rule_hits = _detect_rules(text, names)
+    taken = [False] * len(text)
+    for _, start, end, _ in rule_hits:
+        for i in range(start, end):
+            taken[i] = True
+    merged = list(rule_hits)
+    for kind, start, end, val in detect_presidio(text, names):
+        if any(taken[start:end]):
+            continue
+        for i in range(start, end):
+            taken[i] = True
+        merged.append((kind, start, end, val))
+    return sorted(merged, key=lambda f: f[1])
+
+
+def redact(
+    text: str,
+    names: list[str] = DEFAULT_NAMES,
+    *,
+    detector: str = "rules",
+) -> tuple[str, list[tuple[str, int, int, str]]]:
     """Replace every detected item with a [TYPE] placeholder. Returns (redacted_text, findings)."""
-    findings = detect(text, names)
+    findings = detect(text, names, detector=detector)
     out, last = [], 0
     for kind, start, end, _ in findings:
         out.append(text[last:start])

@@ -14,6 +14,8 @@ Usage:
 import json
 import pathlib
 import re
+from collections.abc import Callable
+from typing import Any
 
 from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
 from presidio_analyzer.predefined_recognizers import PhoneRecognizer
@@ -34,7 +36,7 @@ analyzer.registry.add_recognizer(PhoneRecognizer(supported_regions=("ZA",)))
 class SouthAfricanIdRecognizer(PatternRecognizer):
     """Presidio recogniser for SA ID numbers: 13 digits, a real birth date and a valid Luhn check digit."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(supported_entity="ZA_ID_NUMBER", name="SouthAfricanIdRecognizer",
                          patterns=[Pattern("za_id", r"(?<!\d)\d{6} ?\d{4} ?\d{3}(?!\d)", 0.5)],
                          context=["id", "identity", "id number"])
@@ -83,23 +85,31 @@ def presidio_extended(text: str) -> set:
     return found
 
 
-def score(fn, cases):
+def score(
+    fn: Callable[[str], set[tuple[str, str]]],
+    cases: list[dict[str, Any]],
+) -> tuple[int, int, int, dict[str, list[int]], list[tuple[str, str, tuple[str, str]]]]:
     tp = fp = miss = 0
     per = {t: [0, 0, 0] for t in TYPES}
-    errors = []
+    errors: list[tuple[str, str, tuple[str, str]]] = []
     for c in cases:
         exp = {key(k, v) for k, v in c["expected"]}
         got = fn(c["text"])
         for item in exp & got:
-            tp += 1; per[item[0]][0] += 1
+            tp += 1
+            per[item[0]][0] += 1
         for item in got - exp:
-            fp += 1; per[item[0]][1] += 1; errors.append((c["id"], "false alarm", item))
+            fp += 1
+            per[item[0]][1] += 1
+            errors.append((c["id"], "false alarm", item))
         for item in exp - got:
-            miss += 1; per[item[0]][2] += 1; errors.append((c["id"], "missed", item))
+            miss += 1
+            per[item[0]][2] += 1
+            errors.append((c["id"], "missed", item))
     return tp, fp, miss, per, errors
 
 
-def pct(a, b):
+def pct(a: int, b: int) -> str:
     return f"{a / b:.0%}" if b else "n/a"
 
 
@@ -112,17 +122,17 @@ lines = ["# pii-guard vs Microsoft Presidio", "",
          "the checksum, money amounts, \"grace period\"). Presidio 2.x with spaCy `en_core_web_lg`, phone numbers "
          "parsed as South African, score threshold 0.4. Small test set: treat the differences as indicative.", "",
          "| System | Found | False alarms | Missed | Precision | Recall |", "| --- | --- | --- | --- | --- | --- |"]
-for name, (tp, fp, miss, _, _) in results.items():
+for name, (tp, fp, miss, _per, _errs) in results.items():
     lines.append(f"| {name} | {tp} | {fp} | {miss} | {pct(tp, tp + fp)} | {pct(tp, tp + miss)} |")
-lines += ["", "## Recall by type", "", "| Type | " + " | ".join(n for n, _ in systems) + " |", "| --- |" + " --- |" * len(systems)]
+lines += ["", "## Recall by type", "", "| Type | " + " | ".join(n for n, _fn in systems) + " |", "| --- |" + " --- |" * len(systems)]
 for t in TYPES:
     row = []
-    for name, _ in systems:
+    for name, _fn in systems:
         tp_, fp_, miss_ = results[name][3][t]
         row.append(f"{pct(tp_, tp_ + miss_)} ({fp_} false)")
     lines.append(f"| {t} | " + " | ".join(row) + " |")
 lines += ["", "## Every error", ""]
-for name, (_, _, _, _, errors) in results.items():
+for name, (_tp, _fp, _miss, _per2, errors) in results.items():
     lines.append(f"**{name}:** " + ("none." if not errors else "; ".join(f"{cid} {kind} `{t}: {v}`" for cid, kind, (t, v) in errors)))
     lines.append("")
 open(ROOT / "reports" / "presidio_comparison.md", "w", encoding="utf-8").write("\n".join(lines))
