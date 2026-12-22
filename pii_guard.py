@@ -18,6 +18,8 @@ DEFAULT_NAMES = ["Thabo", "Lerato", "Sipho", "Naledi", "Johan", "Priya", "Ayesha
 
 def luhn_valid(digits: str) -> bool:
     """Standard Luhn checksum, used by SA ID numbers and payment cards."""
+    if not digits or not digits.isdigit():
+        return False
     total = 0
     for i, ch in enumerate(reversed(digits)):
         d = int(ch)
@@ -43,11 +45,11 @@ def valid_sa_id(digits: str) -> bool:
 
 
 PATTERNS = [
-    ("SA_ID", re.compile(r"(?<!\d)\d{6}[ ]?\d{4}[ ]?\d{3}(?!\d)"),
+    ("SA_ID", re.compile(r"(?<!\d)\d{6}[ \-\u00a0]?\d{4}[ \-\u00a0]?\d{3}(?!\d)"),
      lambda m: valid_sa_id(re.sub(r"\D", "", m))),
-    ("CARD", re.compile(r"(?<!\d)(?:\d[ -]?){14,15}\d(?!\d)"),
+    ("CARD", re.compile(r"(?<!\d)(?:\d[ \-\u00a0]?){14,15}\d(?!\d)"),
      lambda m: len(re.sub(r"\D", "", m)) in (15, 16) and luhn_valid(re.sub(r"\D", "", m))),
-    ("PHONE", re.compile(r"(?<![\d+])(?:\+27[ -]?|0)\d{2}[ -]?\d{3}[ -]?\d{4}(?!\d)"), None),
+    ("PHONE", re.compile(r"(?<![\d+])(?:\+27[ \-\u00a0]?|0)\d{2}[ \-\u00a0]?\d{3}[ \-\u00a0]?\d{4}(?!\d)"), None),
     ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b"), None),
 ]
 
@@ -71,8 +73,9 @@ def _detect_rules(text: str, names: list[str] = DEFAULT_NAMES) -> list[tuple[str
         for m in pattern.finditer(text):
             if check is None or check(m.group()):
                 claim(kind, m.start(), m.end())
-    if names:
-        name_re = re.compile(r"\b(?:" + "|".join(map(re.escape, names)) + r")\b")
+    clean_names = sorted({n.strip() for n in (names or []) if n and n.strip()}, key=len, reverse=True)
+    if clean_names:
+        name_re = re.compile(r"\b(?:" + "|".join(map(re.escape, clean_names)) + r")\b")
         for m in name_re.finditer(text):
             claim("NAME", m.start(), m.end())
     return sorted(found, key=lambda f: f[1])
@@ -136,7 +139,7 @@ def redact(
 
 def residual_risks(text: str) -> list[str | Any]:
     """Things a reviewer should look at after redaction: long digit runs and '@' signs."""
-    risks = [m.group() for m in re.finditer(r"\d[\d -]{7,}\d", text)]
+    risks = [m.group() for m in re.finditer(r"\d[\d \-\u00a0]{7,}\d", text)]
     if "@" in text:
         risks.append("@")
     return risks
