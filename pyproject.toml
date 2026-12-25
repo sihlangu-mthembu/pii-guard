@@ -8,6 +8,13 @@ authors = [{ name = "Sihlangu Mthembu" }]
 license = { text = "MIT" }
 dependencies = []
 
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["pii_guard", "pii_names", "pii_names_weights", "presidio_detector"]
+
 [project.optional-dependencies]
 presidio = ["presidio-analyzer>=2.2"]
 dev = ["ruff>=0.5"]
@@ -27,4 +34,4 @@ python_version = "3.10"
 ignore_missing_imports = true
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
-exclude = ["^tests/"]
+exclude = ["^tests/", "^scripts/"]

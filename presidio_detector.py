@@ -36,7 +36,7 @@ _PRIORITY: dict[str, int] = {
     "NAME": 4,
 }
 
-_SA_ID_PATTERN = r"(?<!\d)\d{6}[ -]?\d{4}[ -]?\d{3}(?!\d)"
+_SA_ID_PATTERN = r"(?<!\d)\d{6}[ -]?\d{4}[ -]?\d{2}[ -]?\d(?!\d)"
 
 
 def _require_presidio() -> tuple[Any, Any, Any, Any]:

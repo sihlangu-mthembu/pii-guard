@@ -52,3 +52,28 @@ The version as it was is scored on the same marks. So is Microsoft Presidio with
 - The judgments are formal English, mostly with European names.
 - The directory is a list, not sentences.
 - No real private messages are used, and there are no real ID or account numbers in any of this.
+
+## Added after building, before the held-back run
+
+1. **The tool couldn't be installed at all** (mark 13). pip stopped at the folder layout, so the gateway that was meant to use it never had it.
+2. **Names are now found by a small scorer in plain Python**, not from a list of 12. Its weights were learned from the judgments' own training part, the building half of the directory, copies of those judgments with South African names swapped in, and about 50 invented business messages. The news isn't used for this, because of its licence.
+3. **Phone numbers:** the tail of another country's number is no longer counted as a South African one.
+4. The held-back half of the directory is 316 pages. The building half is 478.
+5. Setting how sensitive it is: chosen on the building side, to pass mark 9 with a little room.
+
+Scores on the building side:
+
+```
+1. phone and fax numbers:  3,194 of 3,195 (100.0%)
+2. email addresses:        1,470 of 1,470 (100.0%)
+3. officials' names:       1,849 of 1,863 (99.2%)
+4. PO Box, Private Bag:    1,710 of 1,710 (100.0%)
+5. judgments, the person:  245 of 247 (99.2%)
+6. judgments, every name:  1,279 of 1,399 (91.4%)
+7. judgments, case no.:    139 of 146 (95.2%)
+8. news names:             1,610 of 1,731 (93.0%)
+9. masked names that are people, judgments: 1,224 of 1,394 (87.8%) | news 1,735 of 2,846 (61.0%)
+10. plain words masked: judgments 87 of 87,135 (0.1%) | news 1,566 of 32,966 (4.8%) | both 1,653 of 120,101 (1.4%)
+11. planted: ID 127 of 127 (100.0%) | card 127 of 127 (100.0%) | bank account 127 of 127 (100.0%)
+12. 1.7 seconds a million characters (1,485,995 read)
+```

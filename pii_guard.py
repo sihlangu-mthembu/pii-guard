@@ -45,19 +45,26 @@ def valid_sa_id(digits: str) -> bool:
 
 
 PATTERNS = [
-    ("SA_ID", re.compile(r"(?<!\d)\d{6}[ \-\u00a0]?\d{4}[ \-\u00a0]?\d{3}(?!\d)"),
+    ("SA_ID", re.compile(r"(?<!\d)\d{6}[ \-\u00a0]?\d{4}[ \-\u00a0]?\d{2}[ \-\u00a0]?\d(?!\d)"),
      lambda m: valid_sa_id(re.sub(r"\D", "", m))),
-    ("CARD", re.compile(r"(?<!\d)(?:\d[ \-\u00a0]?){14,15}\d(?!\d)"),
+    ("CARD", re.compile(r"(?<!\d)[2-6](?:[ \-\u00a0]?\d){14,15}(?!\d)"),
      lambda m: len(re.sub(r"\D", "", m)) in (15, 16) and luhn_valid(re.sub(r"\D", "", m))),
-    ("PHONE", re.compile(r"(?<![\d+])(?:\+27[ \-\u00a0]?|0)\d{2}[ \-\u00a0]?\d{3}[ \-\u00a0]?\d{4}(?!\d)"), None),
-    ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b"), None),
+    # account numbers have no check digit to test, so the words before them have to say what they are
+    ("ACCOUNT", re.compile(r"(?:\b(?:acc(?:ount)?|a/c|iban|rekening(?:nommer)?)\b\.?\s*(?:no|num(?:ber)?|nr)?\b[.:#\s]*(?:is\s+)?)(\d(?:[ \-]?\d){6,16}|[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}[A-Z0-9]{0,3})(?!\d)", re.I), None),
+    ("PHONE", re.compile(r"(?<![\d+/])(?<!\+ )(?:\+\s?|00)?(?:27[ \-\u00a0./]*(?:\(0\)[ \-\u00a0./]*)?|\(?0)[1-8](?:[ \-\u00a0./()]{0,3}\d){8}(?!\d)"), None),
+    # any other country's number, written the international way
+    ("PHONE", re.compile(r"(?<![\d+])(?:\+\s?|\b00\s?)[1-9]\d{0,2}(?:[ \-\u00a0./()]{0,3}\d){6,12}(?!\d)"), None),
+    ("EMAIL", re.compile(r"[\w.+'\u2019-]+\s?@\s?[\w-]+(?:\.[\w-]+)+\b"), None),
+    ("ADDRESS", re.compile(r"\b(?:P\.?\s?O\.?\s*Box|Private\s+Bag|Privaatsak|Posbus|Postnet\s+Suite)\s*[A-Z]{0,3}[ -]?\d+(?:\s*,\s*[^\W\d_][^,\n\d]{1,30}(?=,|\n|$)(?:\s*,\s*\d{4}\b)?)?", re.I), None),
+    # "no. 40593/04": a case or file number that leads straight to one person's papers
+    ("REFERENCE", re.compile(r"(?<![\d/.])\d{1,6}/(?:19|20)?\d{2}(?![\d/])"), lambda m: not re.fullmatch(r"(?:1/2|1/4|3/4|24/7|20\d\d/\d\d|[0-3]?\d/(?:0?\d|1[0-2]))", m)),
 ]
 
 
 DETECTORS = ("rules", "presidio", "hybrid")
 
 
-def _detect_rules(text: str, names: list[str] = DEFAULT_NAMES) -> list[tuple[str, int, int, str]]:
+def _detect_rules(text: str, names: list[str] = DEFAULT_NAMES, people: bool = True) -> list[tuple[str, int, int, str]]:
     """Pure-Python rule detector returning non-overlapping (type, start, end, value)."""
     found: list[tuple[str, int, int, str]] = []
     taken = [False] * len(text)
@@ -72,12 +79,22 @@ def _detect_rules(text: str, names: list[str] = DEFAULT_NAMES) -> list[tuple[str
     for kind, pattern, check in PATTERNS:
         for m in pattern.finditer(text):
             if check is None or check(m.group()):
-                claim(kind, m.start(), m.end())
+                claim(kind, *(m.span(1) if m.re.groups else m.span()))
     clean_names = sorted({n.strip() for n in (names or []) if n and n.strip()}, key=len, reverse=True)
     if clean_names:
         name_re = re.compile(r"\b(?:" + "|".join(map(re.escape, clean_names)) + r")\b")
         for m in name_re.finditer(text):
             claim("NAME", m.start(), m.end())
+    if people:
+        from pii_names import find_names
+        for a, b in find_names(text):
+            while a < b and (taken[a] or not text[a].isalnum()):
+                a += 1
+            while b > a and (taken[b - 1] or not text[b - 1].isalnum()):
+                b -= 1
+            if a < b:
+                for m in re.finditer(r"\S+(?:\s+\S+)*", "".join("\n" if taken[i] else text[i] for i in range(a, b))):
+                    claim("NAME", a + m.start(), a + m.end())
     return sorted(found, key=lambda f: f[1])
 
 
