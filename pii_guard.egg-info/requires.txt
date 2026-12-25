@@ -1,6 +1,0 @@
-
-[dev]
-ruff>=0.5
-
-[presidio]
-presidio-analyzer>=2.2
