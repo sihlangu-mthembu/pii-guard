@@ -1,10 +1,10 @@
 # Redaction summary
 
-Redacted 132 items across 50 rows of `tickets.csv`.
+Redacted 136 items across 50 rows of `tickets.csv`.
 
 | Type | Items redacted |
 | --- | --- |
-| NAME | 50 |
+| NAME | 54 |
 | EMAIL | 33 |
 | PHONE | 27 |
 | SA_ID | 15 |

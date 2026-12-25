@@ -1,6 +1,6 @@
 # PII detection evaluation
 
-29 labelled test sentences, including deliberate traps. Generated 2026-12-25 11:01.
+29 labelled test sentences, including deliberate traps. Generated 2026-12-25 11:03.
 
 **Overall:** precision 93%, recall 100% (26 found, 2 false alarms, 0 missed).
 
@@ -21,6 +21,6 @@ Precision: of the things flagged, how many were really PII. Recall: of the real 
 
 ## Why these errors happen
 
-- **Names outside the list are missed.** Rule-based name matching only knows the names it is given. A production system would add a named-entity recognition model.
+- **Names are found by their letters and the words around them**, so a place or a heading that looks like a name can be masked. See real/RESULT.md for the figures on real text.
 - **Common words that are also names cause false alarms** ("grace period"), and the matcher is case-sensitive, so a lowercase name would be missed.
-- **Unusually spaced numbers are missed** when they don't follow the expected grouping.
+- **Bank account numbers need a label** such as "account no": they have no check digit to test.

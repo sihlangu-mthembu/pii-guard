@@ -65,11 +65,11 @@ def main() -> None:
     for cid, kind, (t, _value), text in errors:
         lines.append(f"- **{cid}, {kind} `{t}`:** \"{text}\"")
     lines += ["", "## Why these errors happen", "",
-              "- **Names outside the list are missed.** Rule-based name matching only knows the names it is given. "
-              "A production system would add a named-entity recognition model.",
+              "- **Names are found by their letters and the words around them**, so a place or a heading that looks like "
+              "a name can be masked. See real/RESULT.md for the figures on real text.",
               "- **Common words that are also names cause false alarms** (\"grace period\"), and the matcher is "
               "case-sensitive, so a lowercase name would be missed.",
-              "- **Unusually spaced numbers are missed** when they don't follow the expected grouping."]
+              "- **Bank account numbers need a label** such as \"account no\": they have no check digit to test."]
     out = ROOT / "reports" / "evaluation.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines[:5]))

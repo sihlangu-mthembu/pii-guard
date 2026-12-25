@@ -1,6 +1,6 @@
 ticket_id,channel,message
 T001,phone,[NAME] reports: update phone number. Ref 6507529170342.
-T002,email,[NAME] reports: account locked. Reach me at [EMAIL]. Phone [PHONE]. Ref 6563212233079.
+T002,email,[NAME] reports: account locked. Reach me at [EMAIL]. Phone [PHONE]. [NAME] 6563212233079.
 T003,phone,[NAME] reports: change delivery address. Reach me at [EMAIL]. My ID is [SA_ID].
 T004,chat,[NAME] reports: account locked.
 T005,phone,[NAME] reports: refund not received. Reach me at [EMAIL]. Phone [PHONE]. My ID is [SA_ID]. Ref 1177774121547.
@@ -28,9 +28,9 @@ T026,phone,[NAME] reports: account locked. Reach me at [EMAIL]. Phone [PHONE]. R
 T027,chat,[NAME] reports: update phone number. Reach me at [EMAIL]. Phone [PHONE]. My ID is [SA_ID].
 T028,chat,[NAME] reports: account locked. Reach me at [EMAIL]. My ID is [SA_ID].
 T029,chat,[NAME] reports: update phone number. Reach me at [EMAIL]. Phone [PHONE].
-T030,phone,[NAME] reports: account locked. Reach me at [EMAIL]. Phone [PHONE]. Ref 5166915640410.
+T030,phone,[NAME] reports: account locked. Reach me at [EMAIL]. Phone [PHONE]. [NAME] 5166915640410.
 T031,phone,[NAME] reports: update phone number. Phone [PHONE]. My ID is [SA_ID].
-T032,email,[NAME] reports: update phone number. Reach me at [EMAIL]. My ID is [SA_ID]. Card [CARD]. Ref 2138783757628.
+T032,email,[NAME] reports: update phone number. Reach me at [EMAIL]. My ID is [SA_ID]. Card [CARD]. [NAME] 2138783757628.
 T033,email,[NAME] reports: refund not received. Reach me at [EMAIL]. Phone [PHONE]. My ID is [SA_ID].
 T034,email,[NAME] reports: change delivery address. Reach me at [EMAIL]. Phone [PHONE].
 T035,phone,[NAME] reports: card declined. Reach me at [EMAIL]. Phone [PHONE].
@@ -45,7 +45,7 @@ T043,chat,[NAME] reports: card declined.
 T044,chat,[NAME] reports: account locked. Reach me at [EMAIL]. Phone [PHONE].
 T045,email,[NAME] reports: refund not received. Reach me at [EMAIL]. Phone [PHONE].
 T046,phone,[NAME] reports: account locked. Reach me at [EMAIL]. Phone [PHONE]. Ref 9045440910317.
-T047,chat,[NAME] reports: account locked. Card [CARD]. Ref 2361078852611.
+T047,chat,[NAME] reports: account locked. Card [CARD]. [NAME] 2361078852611.
 T048,email,[NAME] reports: refund not received. Reach me at [EMAIL]. Ref 7938144494544.
 T049,email,[NAME] reports: card declined. Reach me at [EMAIL]. Phone [PHONE].
 T050,phone,[NAME] reports: refund not received. My ID is [SA_ID]. Ref 4310399315827.

@@ -17,3 +17,5 @@ jobs:
       - run: ruff check .
       - run: mypy .
       - run: python -m unittest discover tests -v
+      - name: It installs, and works from another folder
+        run: pip install . && cd /tmp && python -c "import pii_guard; assert pii_guard.redact('Mr Sizwe Ndaba, 082 555 1234')[0] == 'Mr [NAME], [PHONE]'"
